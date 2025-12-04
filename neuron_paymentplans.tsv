@@ -1,0 +1,68 @@
+id	shortname	title	description	frequency	multiplier	recurring	lifetime_access	drip_content	drip_frequency	hasimage	code	availability	daysfree	created	term	disable_plan	mailchimp_list_id	recurring_times	setup_fee	position	commission	commission_type	product_identifier
+1	20080616			monthly	1	YES	0	0	NULL	0		all	0	2008-06-16 14:38:55	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+15	20090826_2	Conference Call Service Monthly 2010		monthly	1	YES	0	0	daily	0	ccm2010	all	0	2009-08-26 19:44:47	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+16	20090826_3	Team Consulting Service Monthly		monthly	1	YES	0	0	NULL	0	TeamMonthly	all	0	2009-08-26 19:45:20	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+17	20091102	Comp		annually	1	YES	0	0	NULL	0	Comp	all	0	2009-11-02 21:21:19	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+18	20091116	Institutional/Large Team Monthly		monthly	1	YES	0	0	NULL	0	LargeMonthly	all	0	2009-11-16 15:26:49	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+19	20091116_1	Conference Call Service Annual 2010		annually	1	YES	0	0	daily	0	cca2010	all	0	2009-11-16 15:39:54	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+20	20091116_2	Team Consulting Service Annual		annually	1	YES	0	0	NULL	0	TeamAnnual	all	0	2009-11-16 15:40:52	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+21	20091116_3	Institutional/Large Team Annual		annually	1	YES	0	0	NULL	0	LargeAnnual	all	0	2009-11-16 15:41:45	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+22	20100201	Check Annual Subscription ($1k)		annually	1	YES	0	0	daily	0	check	all	0	2010-02-01 17:23:57	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+23	20100406	Sage Newsletter		monthly	1	YES	0	0	daily	0	Sagenewsletter	all	0	2010-04-06 19:39:23	NULL	1	NULL	NULL	0.00	0	NULL	1	NULL
+24	20100406_1	Sage Premium		monthly	1	YES	0	0	NULL	0	Sagepremium	all	0	2010-04-06 19:40:20	NULL	1	NULL	NULL	0.00	0	NULL	NULL	NULL
+25	20100421	Fred Web		monthly	1	YES	0	0	NULL	0	fredweb	all	0	2010-04-21 16:43:02	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+26	20100421_1	Fred Web Premium		monthly	1	YES	0	0	NULL	0	fredwebpremium	all	0	2010-04-21 16:43:45	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+27	20100421_2			monthly	1	YES	0	0	NULL	0		all	0	2010-04-21 16:46:15	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+28	20100513	Newsletter Service Monthly 2010		monthly	1	YES	0	0	daily	0	nsm2010	all	0	2010-05-13 20:53:42	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+29	20100514			monthly	1	YES	0	0	NULL	0		all	0	2010-05-14 13:26:26	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+30	20100514_1	30 Day Free Trial		monthly	1	NO	0	0	NULL	0	30day	all	0	2010-05-14 13:30:55	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+31	20100517	Comp Newsletter		annually	1	YES	0	0	NULL	0	compnewsletter	all	0	2010-05-17 14:49:46	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+32	20100615	SubHub Test		monthly	1	NO	0	0	NULL	0	tobytest	all	0	2010-06-15 09:11:09	NULL	1	NULL	NULL	0.00	0	NULL	NULL	NULL
+33	20100825	SubHub Test		monthly	1	YES	0	0	daily	0	subhubtest	old	0	2010-08-25 12:04:01	NULL	1	NULL	NULL	0.00	0	NULL	1	NULL
+34	20100909	Champlain Business Journal		monthly	1	NO	0	0	NULL	0	CBJ	all	0	2010-09-09 18:33:42	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+35	20100928	McDermott Trial		monthly	1	NO	0	0	NULL	0	trial	all	0	2010-09-28 18:03:47	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+36	20110303	Newsletter Service Annual 2010	<p>Newsletter Service Annual</p>	annually	1	YES	0	0	daily	0	nsa2010	all	0	2011-03-03 16:22:28	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+37	20110823	Team		annually	1	YES	0	0	NULL	0	team	all	0	2011-08-23 13:34:16	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+38	20111014	Specialist		annually	1	YES	0	0	NULL	0	specialist	all	0	2011-10-14 13:53:53	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+39	20111017	Conference Call Service Annual Split		annually	1	YES	0	0	NULL	0	split	all	0	2011-10-17 19:41:37	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+40	20111021	PMI 30 Day Trial		monthly	1	NO	0	0	NULL	0	PMITrial	all	0	2011-10-21 20:13:29	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+41	20111021_1	PMI Entry Level		monthly	1	YES	0	0	NULL	0	PMIEntry	all	0	2011-10-21 20:19:29	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+42	20111021_2	PMI Entry Level Annual		annually	1	YES	0	0	NULL	0	PMIEntryAnnual	all	0	2011-10-21 20:20:09	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+43	20111021_3	PMI Premium		monthly	1	YES	0	0	NULL	0	PMIPremium	all	0	2011-10-21 20:20:46	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+44	20111021_4	PMI Premium Annual		annually	1	YES	0	0	NULL	0	PMIPremiumAnnual	all	0	2011-10-21 20:21:12	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+45	20111024	MSSB 150 Entry Level		monthly	1	YES	0	0	NULL	0	mssb150entry	all	0	2011-10-24 16:57:41	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+46	20111024_1	MSSB 150 Entry Level Annual		annually	1	YES	0	0	NULL	0	mssb150entryannual	all	0	2011-10-24 16:59:48	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+47	20111024_2	MSSB 150 Premium Level		monthly	1	YES	0	0	NULL	0	mssb150premium	all	0	2011-10-24 17:00:46	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+48	20111024_3	MSSB 150 Premium Level Annual		annually	1	YES	0	0	NULL	0	mssb150premiumannual	all	0	2011-10-24 17:02:11	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+49	20111101	TSDCapital		quarterly	1	YES	0	0	NULL	0	TSDCapital	all	0	2011-11-01 19:26:31	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+50	20120309	Conference Call Service Annual Split (Quarters)		annually	1	YES	0	0	NULL	0	splitq	all	0	2012-03-09 14:14:53	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+51	20120309_1	Conference Call Service Annual Split (Three)		annually	1	YES	0	0	NULL	0	splitt	all	0	2012-03-09 15:13:14	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+52	20120906	Conference Call Service Monthly Split		monthly	1	YES	0	0	NULL	0	splitm	all	0	2012-09-06 16:36:47	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+53	20120907	Conference Call Service Annual Split 75		annually	1	YES	0	0	NULL	0	split75	all	0	2012-09-07 14:04:07	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+54	20120907_1	Conference Call Service Annual Split 25		annually	1	YES	0	0	NULL	0	split25	all	0	2012-09-07 14:05:27	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+55	20121105	Consulting - Annual		annually	1	YES	0	0	NULL	0	consultingannual	all	0	2012-11-05 17:50:09	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+56	20130319	Check Annual Subscription ($256)		annually	1	YES	0	0	NULL	0	checkt	all	0	2013-03-19 13:16:59	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+57	20130819	Consulting - Monthly		monthly	1	YES	0	0	daily	0		all	0	2013-08-19 16:26:59	NULL	1	NULL	NULL	0.00	0	NULL	1	NULL
+58	20130819_1	Consulting - Monthly Split		monthly	1	YES	0	0	NULL	0	consultingmonthlysplit	all	0	2013-08-19 16:29:27	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+59	20131108	Conference Call Service Annual Split (Quarters/2)		annually	1	YES	0	0	NULL	0	splitq2	all	0	2013-11-08 18:14:32	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+60	20140502	Seacrest		monthly	2	NO	0	0	daily	0	seacrest	all	0	2014-05-02 16:59:25	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+61	20140619	Individual Investor		monthly	1	NO	0	0	NULL	0	invest	all	0	2014-06-19 11:54:30	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+62	20141118	Check Newsletter Annual		annually	1	YES	0	0	NULL	0	checknewsletter	all	0	2014-11-18 20:48:12	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+63	20150317	Goldstein Trial		monthly	1	NO	0	0	NULL	0	freedrg	all	0	2015-03-17 14:54:45	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+64	20150605	subhub test		monthly	1	NO	0	0	NULL	0	SubHubT3st	all	0	2015-06-05 07:15:10	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+65	20151224	PMI Two Year		annually	2	YES	0	0	NULL	0	PMI2year	all	0	2015-12-24 14:25:04	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+66	20151224_1	Conference Call Semi-Annual		monthly	6	YES	0	0	NULL	0	semiconference	all	0	2015-12-24 15:20:20	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+67	20160104	Neuberger Berman		monthly	3	NO	0	0	NULL	0	David	all	0	2016-01-04 21:20:16	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+68	20160503	30 Day Free Trial Original		monthly	1	NO	0	0	daily	0	Free	all	0	2016-05-03 19:54:28	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+69	20160609	Newsletter Semiannual		monthly	6	YES	0	0	NULL	0	seminewsletter	all	0	2016-06-09 15:22:24	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+70	20161230			monthly	1	YES	0	0	NULL	0		all	0	2016-12-30 12:55:02	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+71	20161230_1	Conference Call 2 Year		annually	2	YES	0	0	NULL	0	2year	all	0	2016-12-30 12:56:03	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+72	20170117	SubHub Support Test		monthly	1	NO	0	0	NULL	0	testingmsg	all	0	2017-01-17 20:47:42	NULL	1	NULL	NULL	0.00	0	NULL	1	NULL
+73	20171222			monthly	1	YES	0	0	NULL	0		all	0	2017-12-22 13:50:31	NULL	0	NULL	NULL	0.00	0	NULL	NULL	NULL
+74	20171222_1	Conference Call Service 500		annually	1	NO	0	0	NULL	0	conf500	all	0	2017-12-22 13:50:51	NULL	0	NULL	NULL	0.00	0	NULL	1	NULL
+75	20240227	Conference Call Service Monthly	<p>Conference Call Service Monthly</p>	monthly	1	YES	0	0	daily	0		all	0	2024-02-27 00:22:48	NULL	0	NULL	NULL	0.00	1	NULL	1	NULL
+76	20240227_1	Conference Call Service Annual	<p>Conference Call Service Annual</p>	annually	1	YES	0	0	daily	0		all	0	2024-02-27 00:25:17	NULL	0	NULL	NULL	0.00	2	NULL	1	NULL
+77	20240227_2	Newsletter Service Monthly	<p>Newsletter Service Monthly</p>	monthly	1	YES	0	0	daily	0		all	0	2024-02-27 00:26:39	NULL	0	NULL	NULL	0.00	3	NULL	1	NULL
+78	20240227_3	Newsletter Service Annual	<p>Newsletter Service Annual</p>	annually	1	YES	0	0	daily	0		all	0	2024-02-27 00:28:06	NULL	0	NULL	NULL	0.00	4	NULL	1	NULL
+79	20240614	State Street 6 Months	<p>State Street Global 6 Months</p>	monthly	6	NO	0	0	daily	0	SSGA6	all	0	2024-06-14 16:35:46	NULL	0	NULL	NULL	0.00	5	NULL	1	NULL
+80	20250324	CAM Trial		monthly	1	NO	0	0	daily	0	camtrial	all	0	2025-03-24 19:34:26	NULL	0	NULL	NULL	0.00	6	NULL	1	NULL
