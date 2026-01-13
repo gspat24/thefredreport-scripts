@@ -1,0 +1,22 @@
+name,price,period,period_type,subhub_enabled_flag,subhub_billing_label,subhub_code,paymentplan_id,paymentplan_shortname,paymentplan_title,paymentplan_frequency,paymentplan_multiplier,paymentplan_recurring_flag,paymentplan_availability,total_subscriptions,active_subscriptions,unique_members
+Conference Call Service Monthly 2010,80,1,months,YES,monthly,ccm2010,15,20090826_2,Conference Call Service Monthly 2010,monthly,1,YES,all,21,10,15
+Comp,0,1,years,YES,annually,Comp,17,20091102,Comp,annually,1,YES,all,0,0,0
+Conference Call Service Annual 2010,768,1,years,YES,annually,cca2010,19,20091116_1,Conference Call Service Annual 2010,annually,1,YES,all,46,32,44
+Check Annual Subscription ($1k),0,1,years,YES,annually,check,22,20100201,Check Annual Subscription ($1k),annually,1,YES,all,2,2,2
+Newsletter Service Monthly 2010,30,1,months,YES,monthly,nsm2010,28,20100513,Newsletter Service Monthly 2010,monthly,1,YES,all,28,6,20
+30 Day Free Trial,0,1,months,NO,monthly,30day,30,20100514_1,30 Day Free Trial,monthly,1,NO,all,7,4,7
+Comp Newsletter,0,1,years,YES,annually,compnewsletter,31,20100517,Comp Newsletter,annually,1,YES,all,0,0,0
+Newsletter Service Annual 2010,360,1,years,YES,annually,nsa2010,36,20110303,Newsletter Service Annual 2010,annually,1,YES,all,16,5,14
+Team,0,1,years,YES,annually,team,37,20110823,Team,annually,1,YES,all,0,0,0
+Specialist,0,1,years,YES,annually,specialist,38,20111014,Specialist,annually,1,YES,all,0,0,0
+Conference Call Service Annual Split,384,1,years,YES,annually,split,39,20111017,Conference Call Service Annual Split,annually,1,YES,all,0,0,0
+Consulting - Annual,3600,1,years,YES,annually,consultingannual,55,20121105,Consulting - Annual,annually,1,YES,all,0,0,0
+Consulting - Monthly,300,1,months,YES,monthly,,57,20130819,Consulting - Monthly,monthly,1,YES,all,0,0,0
+Check Newsletter Annual,360,1,years,YES,annually,checknewsletter,62,20141118,Check Newsletter Annual,annually,1,YES,all,1,1,1
+30 Day Free Trial Original,0,1,months,NO,monthly,Free,68,20160503,30 Day Free Trial Original,monthly,1,NO,all,1,1,1
+Conference Call Service Monthly,100,1,months,YES,monthly,,75,20240227,Conference Call Service Monthly,monthly,1,YES,all,1,1,1
+Conference Call Service Annual,1000,1,years,YES,annually,,76,20240227_1,Conference Call Service Annual,annually,1,YES,all,2,2,2
+Newsletter Service Monthly,40,1,months,YES,monthly,,77,20240227_2,Newsletter Service Monthly,monthly,1,YES,all,4,3,4
+Newsletter Service Annual,400,1,years,YES,annually,,78,20240227_3,Newsletter Service Annual,annually,1,YES,all,0,0,0
+State Street 6 Months,0,6,months,NO,6 x monthly,SSGA6,79,20240614,State Street 6 Months,monthly,6,NO,all,0,0,0
+CAM Trial,0,1,months,NO,monthly,camtrial,80,20250324,CAM Trial,monthly,1,NO,all,3,3,3
