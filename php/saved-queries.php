@@ -86,6 +86,44 @@ class Mepr_Saved_Queries_Admin
         return $opts;
     }
 
+    private static function debug_group_storage($gid)
+    {
+        $gid = absint($gid);
+        if (!$gid) return;
+
+        $meta = get_post_meta($gid);
+        echo '<pre style="background:#fff;border:1px solid #ccc;padding:10px;white-space:pre-wrap;">';
+        echo "Group post_type: " . esc_html(get_post_type($gid)) . "\n";
+        echo "Group title: " . esc_html(get_the_title($gid)) . "\n\n";
+        echo "All meta keys:\n";
+        foreach ($meta as $k => $v) {
+            echo "- {$k}\n";
+        }
+        echo "\nSample meta values (first 1):\n";
+        foreach ($meta as $k => $v) {
+            echo "{$k} => " . esc_html(print_r($v[0] ?? null, true)) . "\n\n";
+        }
+        echo '</pre>';
+    }
+
+    private static function debug_mp_post_types()
+    {
+        global $wpdb;
+        $rows = $wpdb->get_results("
+    SELECT post_type, COUNT(*) c
+    FROM {$wpdb->posts}
+    WHERE post_type LIKE '%mepr%' OR post_type LIKE '%memberpress%' OR post_type LIKE '%mp-%'
+    GROUP BY post_type
+    ORDER BY c DESC
+  ", ARRAY_A);
+
+        echo '<pre style="background:#fff;border:1px solid #ccc;padding:10px;white-space:pre-wrap;">';
+        echo "Candidate post types:\n" . esc_html(print_r($rows, true));
+        echo '</pre>';
+    }
+
+
+
     /**
      * Given selected group IDs, return ALL Membership/Product IDs that belong to those groups.
      * MemberPress stores the group’s memberships in post meta 'mepr_group_products' (most installs).
@@ -93,34 +131,115 @@ class Mepr_Saved_Queries_Admin
      */
     private static function group_ids_to_product_ids($group_ids)
     {
+        global $wpdb;
+
         $group_ids = array_values(array_filter(array_map('absint', (array)$group_ids)));
         if (empty($group_ids)) return [];
 
         $product_ids = [];
 
+        // Membership post types seen in the wild
+        $membership_post_types = ['memberpressproduct', 'mp-membership', 'mepr-product', 'memberpress_product'];
+
+        // A) Child posts approach
+        $child_posts = get_posts([
+            'post_type'      => $membership_post_types,
+            'post_status'    => ['publish', 'private', 'draft'],
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'post_parent__in' => $group_ids,
+        ]);
+        foreach ((array)$child_posts as $pid) {
+            $pid = absint($pid);
+            if ($pid) $product_ids[] = $pid;
+        }
+
+        // B) Older group-meta list approach
         foreach ($group_ids as $gid) {
-            $ids = get_post_meta($gid, 'mepr_group_products', true);
+            foreach (['mepr_group_products', 'mepr_group_memberships', '_mepr_group_products', '_mepr_group_memberships'] as $k) {
+                $ids = get_post_meta($gid, $k, true);
+                if (empty($ids)) continue;
 
-            if (empty($ids)) {
-                $ids = get_post_meta($gid, 'mepr_group_memberships', true);
-            }
-
-            if (is_string($ids)) {
-                // could be comma-separated
-                $ids = preg_split('/\s*,\s*/', $ids, -1, PREG_SPLIT_NO_EMPTY);
-            }
-
-            if (is_array($ids)) {
-                foreach ($ids as $pid) {
-                    $pid = absint($pid);
+                if (is_string($ids)) $ids = preg_split('/\s*,\s*/', $ids, -1, PREG_SPLIT_NO_EMPTY);
+                if (is_array($ids)) {
+                    $flat = [];
+                    array_walk_recursive($ids, function ($v) use (&$flat) {
+                        $flat[] = $v;
+                    });
+                    foreach ($flat as $pid) {
+                        $pid = absint($pid);
+                        if ($pid) $product_ids[] = $pid;
+                    }
+                } else {
+                    $pid = absint($ids);
                     if ($pid) $product_ids[] = $pid;
                 }
             }
         }
 
-        $product_ids = array_values(array_unique($product_ids));
+        // If we already found products, return now
+        $product_ids = array_values(array_unique(array_filter(array_map('absint', $product_ids))));
+        if (!empty($product_ids)) return $product_ids;
+
+        // C) NEW: Membership meta points back to group id (your install likely uses this)
+        // Try common meta key names first
+        $common_keys = [
+            '_mepr_group_id',
+            'mepr_group_id',
+            '_memberpress_group',
+            'memberpress_group',
+            '_mepr_membership_group',
+            'mepr_membership_group',
+            '_mepr_group',
+            'mepr_group',
+        ];
+
+        foreach ($common_keys as $mk) {
+            $q = get_posts([
+                'post_type'      => $membership_post_types,
+                'post_status'    => ['publish', 'private', 'draft'],
+                'posts_per_page' => -1,
+                'fields'         => 'ids',
+                'meta_query'     => [
+                    [
+                        'key'     => $mk,
+                        'value'   => $group_ids,
+                        'compare' => 'IN',
+                    ]
+                ],
+            ]);
+            foreach ((array)$q as $pid) {
+                $pid = absint($pid);
+                if ($pid) $product_ids[] = $pid;
+            }
+            if (!empty($product_ids)) break;
+        }
+
+        // D) If still empty, brute-force: find any postmeta rows where meta_value equals the group id
+        // and meta_key contains "group" + post is a membership post_type
+        if (empty($product_ids)) {
+            $in = implode(',', array_map('absint', $group_ids));
+            $sql = "
+      SELECT DISTINCT pm.post_id
+      FROM {$wpdb->postmeta} pm
+      INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+      WHERE p.post_type IN ('" . implode("','", array_map('esc_sql', $membership_post_types)) . "')
+        AND pm.meta_value IN ({$in})
+        AND pm.meta_key LIKE '%group%'
+      LIMIT 5000
+    ";
+            $ids = $wpdb->get_col($sql);
+            foreach ((array)$ids as $pid) {
+                $pid = absint($pid);
+                if ($pid) $product_ids[] = $pid;
+            }
+        }
+
+        $product_ids = array_values(array_unique(array_filter(array_map('absint', $product_ids))));
         return $product_ids;
     }
+
+
 
     private static function get_subscription_statuses()
     {
@@ -200,7 +319,7 @@ class Mepr_Saved_Queries_Admin
                 // NOTE: name searches display_name + login + nicename
                 'name'           => ['Name', 'text',   ['contains', 'is', 'is_not']],
                 'email'          => ['Email', 'text',  ['contains', 'is', 'is_not']],
-                'product_id' => ['Member Group', 'product', ['in','not_in','is','is_not']],
+                'product_id' => ['Member Group', 'product', ['in', 'not_in', 'is', 'is_not']],
                 'sub_status'     => ['Member Status (Subscription)', 'status', ['is', 'is_not']],
                 'member_joined'  => ['Member Joined', 'date', ['within', 'within_past', 'before', 'after']],
                 'member_expires' => ['Member Expires', 'date', ['within', 'within_past', 'before', 'after']],
@@ -751,6 +870,10 @@ class Mepr_Saved_Queries_Admin
         }
         if (empty($vals)) return;
 
+        // If multiple selected and operator is is/is_not, treat as IN/NOT IN
+        if (count($vals) > 1 && $op === 'is') $op = 'in';
+        if (count($vals) > 1 && $op === 'is_not') $op = 'not_in';
+
         $placeholders = implode(',', array_fill(0, count($vals), '%d'));
 
         switch ($op) {
@@ -758,14 +881,17 @@ class Mepr_Saved_Queries_Admin
                 $where[] = "{$col} NOT IN ({$placeholders})";
                 foreach ($vals as $v) $params[] = $v;
                 break;
+
             case 'is':
                 $where[] = "{$col} = %d";
                 $params[] = $vals[0];
                 break;
+
             case 'is_not':
                 $where[] = "{$col} <> %d";
                 $params[] = $vals[0];
                 break;
+
             case 'in':
             default:
                 $where[] = "{$col} IN ({$placeholders})";
@@ -773,6 +899,7 @@ class Mepr_Saved_Queries_Admin
                 break;
         }
     }
+
 
     private static function apply_date_filter(&$where, &$params, $col, $op, $value)
     {
@@ -929,8 +1056,20 @@ class Mepr_Saved_Queries_Admin
 
                 case 'product_id':
                     // UI selects GROUP IDs, but DB filters need PRODUCT IDs
-                    $group_ids = is_array($value) ? $value : [$value];
+                    $group_ids   = is_array($value) ? $value : [$value];
                     $product_ids = self::group_ids_to_product_ids($group_ids);
+
+                    // Debug (only when you add &debug_groups=1 to the URL)
+                    if (isset($_GET['debug_groups']) && current_user_can('manage_options')) {
+                        echo '<pre style="background:#fff;border:1px solid #ccc;padding:10px;white-space:pre-wrap;">';
+                        echo "Group IDs:\n" . esc_html(print_r($group_ids, true)) . "\n\n";
+                        echo "Mapped Product IDs:\n" . esc_html(print_r($product_ids, true)) . "\n";
+                        echo '</pre>';
+
+                        $first_gid = absint(is_array($group_ids) ? ($group_ids[0] ?? 0) : $group_ids);
+                        self::debug_group_storage($first_gid);
+                        self::debug_mp_post_types();
+                    }
 
                     // If a group has no mapped products, force zero results to avoid “match everything”
                     if (empty($product_ids)) {
@@ -940,6 +1079,7 @@ class Mepr_Saved_Queries_Admin
 
                     self::apply_in_filter($where, $params, "a.product_id", $op, $product_ids);
                     break;
+
 
                 case 'sub_status':
                     self::apply_text_filter($where, $params, "a.subscription_status", $op, $value, $wpdb);
