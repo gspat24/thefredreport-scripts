@@ -99,7 +99,9 @@ def main():
             )
 
             # 2. Set STATUS
-            row["STATUS"] = "active" if row.get("SUBSTATUS") == "ONGOING" else "pending"
+            row["STATUS"] = (
+                "complete" if row.get("SUBSTATUS") == "ONGOING" else "pending"
+            )
 
             # 3. Set PERIOD and PERIOD TYPE from lookup
             plan_code = row.get("PAYMENTPLAN CODE")

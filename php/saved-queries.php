@@ -332,51 +332,36 @@ class Mepr_Saved_Queries_Admin
         ];
 ?>
         <style>
-            #mepr-sq-builder .mepr-sq-val select[multiple] {
-                min-width: 320px;
-            }
-
+            #mepr-sq-builder .mepr-sq-val select[multiple] { min-width: 320px; }
             #mepr-sq-builder .mepr-sq-val input[type="text"],
             #mepr-sq-builder .mepr-sq-val input[type="date"],
-            #mepr-sq-builder .mepr-sq-val input[type="number"] {
-                min-width: 320px;
-            }
+            #mepr-sq-builder .mepr-sq-val input[type="number"] { min-width: 320px; }
 
             .mepr-sq-toolbar {
                 display: flex;
                 gap: 10px;
                 align-items: center;
+                flex-wrap: wrap;
                 margin: 12px 0;
             }
+            .mepr-sq-toolbar .button { height: 34px; }
 
-            .mepr-sq-toolbar .button {
-                height: 34px;
+            /* Single column sections */
+            .mepr-sq-section {
+                background: #fff;
+                border: 1px solid #dcdcde;
+                border-radius: 6px;
+                padding: 14px;
+                margin: 14px 0;
+            }
+            .mepr-sq-section h2 {
+                margin: 0 0 12px;
+                padding: 0;
             }
 
             #mepr-sq-saved-panel {
                 display: none;
-                margin-top: 16px;
-            }
-
-            .mepr-sq-two-col {
-                display: flex;
-                gap: 18px;
-                align-items: flex-start;
-            }
-
-            .mepr-sq-col {
-                flex: 1;
-                min-width: 420px;
-            }
-
-            @media(max-width:1200px) {
-                .mepr-sq-two-col {
-                    flex-direction: column;
-                }
-
-                .mepr-sq-col {
-                    min-width: auto;
-                }
+                margin-top: 12px;
             }
 
             .mepr-sq-muted {
@@ -384,7 +369,14 @@ class Mepr_Saved_Queries_Admin
                 font-size: 12px;
                 margin-top: 6px;
             }
-        </style>
+
+            /* Make results table readable */
+            .mepr-sq-results-wrap {
+                overflow: auto;
+                max-width: 100%;
+            }
+            </style>
+
 
         <script>
             window.MEPR_SQ = <?php echo wp_json_encode($config); ?>;
@@ -631,22 +623,25 @@ class Mepr_Saved_Queries_Admin
         $did_search = ($do === 'search');
         $results = $did_search ? self::run_member_query_by_rules($active_rules) : [];
 
-        echo '<div class="wrap">';
-        echo '<h1>Member Search</h1>';
-
         if (!empty($_GET['msg'])) {
             $msg = sanitize_text_field($_GET['msg']);
             echo '<div class="notice notice-success"><p>' . esc_html($msg) . '</p></div>';
         }
 
-        echo '<div class="mepr-sq-two-col">';
+        echo '<div class="wrap">';
+        echo '<h1>Member Search</h1>';
 
-        // LEFT
-        echo '<div class="mepr-sq-col">';
-        echo '<h2>Build Search</h2>';
+        if (!empty($_GET['msg'])) {
+        $msg = sanitize_text_field($_GET['msg']);
+        echo '<div class="notice notice-success"><p>' . esc_html($msg) . '</p></div>';
+        }
 
         $base = admin_url('admin.php?page=mepr-saved-queries');
         $action_url = admin_url('admin.php');
+
+        /** ===== Section: Build Search ===== */
+        echo '<div class="mepr-sq-section">';
+        echo '<h2>Build Search</h2>';
 
         echo '<form method="get" action="' . esc_url($action_url) . '">';
         echo '<input type="hidden" name="page" value="mepr-saved-queries" />';
@@ -668,7 +663,39 @@ class Mepr_Saved_Queries_Admin
         echo '<p class="mepr-sq-muted"><strong>within</strong> = next N units. <strong>within past</strong> = previous N units ending now.</p>';
         echo '</form>';
 
-        echo '<hr />';
+        echo '</div>';
+
+        /** ===== Section: Results ===== */
+        echo '<div class="mepr-sq-section">';
+        echo '<h2>Results</h2>';
+
+        if ($did_search) {
+        $title = $active_name ? ('Search: ' . $active_name) : 'Search results';
+        echo '<p><strong>' . esc_html($title) . '</strong></p>';
+
+        // Total entries (you asked for this)
+        echo '<p><strong>Total entries:</strong> ' . esc_html(count($results)) . '</p>';
+
+        $export_url = admin_url('admin-post.php?action=mepr_sq_export');
+        $export_url = add_query_arg([
+            'load' => $load_id ? $load_id : '',
+            'rules_json' => rawurlencode(wp_json_encode($active_rules)),
+        ], $export_url);
+        $export_url = wp_nonce_url($export_url, 'mepr_sq_export');
+
+        echo '<p><a class="button button-primary" href="' . esc_url($export_url) . '">Export CSV</a></p>';
+
+        echo '<div class="mepr-sq-results-wrap">';
+        self::render_results_table($results);
+        echo '</div>';
+        } else {
+        echo '<p class="mepr-sq-muted">Build filters above, click <strong>Search</strong>, then export as CSV.</p>';
+        }
+
+        echo '</div>';
+
+        /** ===== Section: Save Search ===== */
+        echo '<div class="mepr-sq-section">';
         echo '<h2>Save This Search</h2>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="mepr_sq_save" />';
@@ -679,37 +706,22 @@ class Mepr_Saved_Queries_Admin
         echo '<button class="button button-primary" type="submit">Save Search</button> ';
         echo '<span class="mepr-sq-muted">If you loaded a saved search, Save will update it.</span>';
         echo '</form>';
+        echo '</div>';
+
+        /** ===== Section: Saved Searches (collapsible) ===== */
+        echo '<div class="mepr-sq-section">';
+        echo '<h2 style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;">';
+        echo '<span>Saved Searches</span>';
+        echo '</h2>';
 
         echo '<div id="mepr-sq-saved-panel">';
-        echo '<hr /><h2>Saved Searches</h2>';
         self::render_list($queries);
         echo '</div>';
 
-        echo '</div>'; // left col
+        echo '</div>';
 
-        // RIGHT
-        echo '<div class="mepr-sq-col">';
-        echo '<h2>Results</h2>';
+        echo '</div>'; // wrap
 
-        if ($did_search) {
-            $title = $active_name ? ('Search: ' . $active_name) : 'Search results';
-            echo '<p><strong>' . esc_html($title) . '</strong></p>';
-
-            $export_url = admin_url('admin-post.php?action=mepr_sq_export');
-            $export_url = add_query_arg([
-                'load' => $load_id ? $load_id : '',
-                'rules_json' => rawurlencode(wp_json_encode($active_rules)),
-            ], $export_url);
-            $export_url = wp_nonce_url($export_url, 'mepr_sq_export');
-
-            echo '<p><a class="button button-primary" href="' . esc_url($export_url) . '">Export CSV</a></p>';
-            self::render_results_table($results);
-        } else {
-            echo '<p class="mepr-sq-muted">Build filters on the left, click <strong>Search</strong>, then export as CSV.</p>';
-        }
-
-        echo '</div>'; // right col
-        echo '</div>'; // two-col
         echo '</div>';
     }
 
@@ -992,42 +1004,109 @@ class Mepr_Saved_Queries_Admin
         // Fallback computed expiry for subscription row (only if no txn expires_at)
         $expires_expr = self::computed_expires_sql('s0');
 
+        // Optional memberships table (captures access that exists without subscription/transaction)
+        $memberships_table = $wpdb->prefix . 'mepr_memberships';
+        $has_memberships_table = ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $memberships_table)) === $memberships_table);
+
+        $membership_only_union = '';
+        if ($has_memberships_table) {
+            // IMPORTANT:
+            // - We exclude any user+product that already has a subscription row OR any transaction row
+            //   so we don't duplicate “subscription” / “transaction_only” sources.
+            // - Column names assumed: user_id, product_id, created_at, expires_at, status.
+            //   (These are standard for MemberPress installs.)
+            $membership_only_union = "
+              UNION ALL
+              (
+                SELECT
+                  'membership_only' AS source_type,
+                  NULL AS subscription_id,
+                  m.user_id AS user_id,
+                  m.product_id AS product_id,
+                  COALESCE(NULLIF(m.status,''), 'membership_only') AS subscription_status,
+                  m.created_at AS started_at,
+                  m.expires_at AS expires_at,
+                  NULL AS last_txn_at,
+                  NULL AS last_txn_amount,
+                  NULL AS last_txn_status
+                FROM {$memberships_table} m
+                WHERE NOT EXISTS (
+                  SELECT 1 FROM {$subs_table} s
+                  WHERE s.user_id = m.user_id AND s.product_id = m.product_id
+                )
+                AND NOT EXISTS (
+                  SELECT 1 FROM {$txn_table} t
+                  WHERE t.user_id = m.user_id AND t.product_id = m.product_id
+                )
+              )
+            ";
+        }
+
         // ACCESS TABLE:
         // A) subscriptions + their latest txn (if any)
-        // B) transaction-only rows (subscription_id is null/0) treated as access records
+        // B) transaction-only rows (subscription_id is null/0)
+        // C) membership-only rows (no subscription + no transaction)
         $access_sql = "
-      (
-        SELECT
-          'subscription' AS source_type,
-          s0.id AS subscription_id,
-          s0.user_id AS user_id,
-          s0.product_id AS product_id,
-          s0.status AS subscription_status,
-          s0.created_at AS started_at,
-          COALESCE(lt.expires_at, {$expires_expr}) AS expires_at,
-          lt.created_at AS last_txn_at,
-          lt.amount AS last_txn_amount,
-          lt.status AS last_txn_status
-        FROM {$subs_table} s0
-        LEFT JOIN ( {$latest_txn_sql} ) lt ON lt.subscription_id = s0.id
-      )
-      UNION ALL
-      (
-        SELECT
-          'transaction_only' AS source_type,
-          NULL AS subscription_id,
-          t.user_id AS user_id,
-          t.product_id AS product_id,
-          'transaction_only' AS subscription_status,
-          t.created_at AS started_at,
-          t.expires_at AS expires_at,
-          t.created_at AS last_txn_at,
-          t.amount AS last_txn_amount,
-          t.status AS last_txn_status
-        FROM {$txn_table} t
-        WHERE (t.subscription_id IS NULL OR t.subscription_id = 0)
-      )
-    ";
+            (
+                SELECT
+                'subscription' AS source_type,
+                s0.id AS subscription_id,
+                s0.user_id AS user_id,
+                s0.product_id AS product_id,
+                s0.status AS subscription_status,
+                s0.status AS effective_status,
+                s0.created_at AS started_at,
+                COALESCE(lt.expires_at, {$expires_expr}) AS expires_at,
+                lt.created_at AS last_txn_at,
+                lt.amount AS last_txn_amount,
+                lt.status AS last_txn_status
+                FROM {$subs_table} s0
+                LEFT JOIN ( {$latest_txn_sql} ) lt ON lt.subscription_id = s0.id
+            )
+            UNION ALL
+            (
+                SELECT
+                'transaction_only' AS source_type,
+                NULL AS subscription_id,
+                t.user_id AS user_id,
+                t.product_id AS product_id,
+                'transaction_only' AS subscription_status,
+                CASE 
+                    WHEN t.expires_at IS NULL OR t.expires_at >= NOW() THEN 'active'
+                    ELSE 'expired'
+                END AS effective_status,
+                t.created_at AS started_at,
+                t.expires_at AS expires_at,
+                t.created_at AS last_txn_at,
+                t.amount AS last_txn_amount,
+                t.status AS last_txn_status
+                FROM {$txn_table} t
+                WHERE (t.subscription_id IS NULL OR t.subscription_id = 0)
+            )
+            UNION ALL
+            (
+                /* IMPORTANT: orphaned txns (subscription_id set but missing subscription row) */
+                SELECT
+                'orphaned_transaction' AS source_type,
+                NULL AS subscription_id,
+                t.user_id AS user_id,
+                t.product_id AS product_id,
+                'orphaned_transaction' AS subscription_status,
+                CASE 
+                    WHEN t.expires_at IS NULL OR t.expires_at >= NOW() THEN 'active'
+                    ELSE 'expired'
+                END AS effective_status,
+                t.created_at AS started_at,
+                t.expires_at AS expires_at,
+                t.created_at AS last_txn_at,
+                t.amount AS last_txn_amount,
+                t.status AS last_txn_status
+                FROM {$txn_table} t
+                LEFT JOIN {$subs_table} s ON s.id = t.subscription_id
+                WHERE (t.subscription_id IS NOT NULL AND t.subscription_id <> 0)
+                AND s.id IS NULL
+            )
+            ";
 
         $where = [];
         $params = [];
@@ -1082,7 +1161,7 @@ class Mepr_Saved_Queries_Admin
 
 
                 case 'sub_status':
-                    self::apply_text_filter($where, $params, "a.subscription_status", $op, $value, $wpdb);
+                    self::apply_text_filter($where, $params, "a.effective_status", $op, $value, $wpdb);
                     break;
 
                 case 'member_joined':
@@ -1113,27 +1192,29 @@ class Mepr_Saved_Queries_Admin
         $limit = 50000;
 
         $sql = "
-      SELECT
-        a.source_type,
-        a.subscription_id,
-        a.user_id,
-        a.product_id,
-        a.subscription_status,
-        a.started_at,
-        a.expires_at,
-        a.last_txn_at,
-        a.last_txn_amount,
-        a.last_txn_status,
-        u.user_email,
-        u.user_login,
-        u.user_nicename,
-        u.display_name
-      FROM ( {$access_sql} ) a
-      INNER JOIN {$users_table} u ON u.ID = a.user_id
-      {$where_sql}
-      ORDER BY a.started_at DESC
-      LIMIT %d
-    ";
+            SELECT
+                a.source_type,
+                a.subscription_id,
+                a.user_id,
+                a.product_id,
+                a.subscription_status,
+                a.started_at,
+                a.expires_at,
+                a.last_txn_at,
+                a.last_txn_amount,
+                a.last_txn_status,
+                u.user_email,
+                u.user_login,
+                u.user_nicename,
+                u.display_name,
+                u.user_registered
+            FROM ( {$access_sql} ) a
+            INNER JOIN {$users_table} u ON u.ID = a.user_id
+            {$where_sql}
+            ORDER BY u.user_registered DESC, a.started_at DESC
+            LIMIT %d
+            ";
+
 
         $params[] = $limit;
         $prepared = $wpdb->prepare($sql, $params);
@@ -1156,6 +1237,7 @@ class Mepr_Saved_Queries_Admin
                 'email'      => $r['user_email'],
                 'membership' => $product_title ? $product_title : ('Product #' . (int)$r['product_id']),
                 'status'     => $r['subscription_status'],
+                'registered' => $r['user_registered'] ?: '',
                 'started'    => $r['started_at'] ?: '',
                 'expires'    => $r['expires_at'] ?: '',
                 'last_txn'   => $r['last_txn_at'] ?: '',
@@ -1170,13 +1252,14 @@ class Mepr_Saved_Queries_Admin
 
     private static function render_results_table($rows)
     {
+        echo '<p><strong>Total entries:</strong> ' . esc_html(count($rows)) . '</p>';
         echo '<table class="widefat striped">';
         echo '<thead><tr>';
-        echo '<th>User ID</th><th>Name</th><th>Email</th><th>Membership</th><th>Status</th><th>Started</th><th>Expires</th><th>Last Txn</th><th>Last Amount</th><th>Last Txn Status</th><th>Source</th>';
+        echo '<th>User ID</th><th>Name</th><th>Email</th><th>Membership</th><th>Status</th><th>Registered</th><th>Started</th><th>Expires</th><th>Last Txn</th><th>Last Amount</th><th>Last Txn Status</th><th>Source</th>';
         echo '</tr></thead><tbody>';
 
         if (empty($rows)) {
-            echo '<tr><td colspan="11">No results.</td></tr>';
+            echo '<tr><td colspan="12">No results.</td></tr>';
         } else {
             foreach ($rows as $r) {
                 echo '<tr>';
@@ -1185,6 +1268,7 @@ class Mepr_Saved_Queries_Admin
                 echo '<td>' . esc_html($r['email']) . '</td>';
                 echo '<td>' . esc_html($r['membership']) . '</td>';
                 echo '<td>' . esc_html($r['status']) . '</td>';
+                echo '<td>' . esc_html($r['registered']) . '</td>';
                 echo '<td>' . esc_html($r['started']) . '</td>';
                 echo '<td>' . esc_html($r['expires']) . '</td>';
                 echo '<td>' . esc_html($r['last_txn']) . '</td>';
@@ -1232,6 +1316,7 @@ class Mepr_Saved_Queries_Admin
             'email',
             'membership',
             'status',
+            'registered',
             'started',
             'expires',
             'last_txn',
@@ -1247,6 +1332,7 @@ class Mepr_Saved_Queries_Admin
                 $r['email'],
                 $r['membership'],
                 $r['status'],
+                $r['registered'],
                 $r['started'],
                 $r['expires'],
                 $r['last_txn'],
