@@ -990,16 +990,17 @@ class Mepr_Saved_Queries_Admin
 
         // Latest transaction per subscription (includes expires_at)
         $latest_txn_sql = "
-      SELECT t1.*
-      FROM {$txn_table} t1
-      INNER JOIN (
-        SELECT subscription_id, MAX(created_at) AS max_created_at
-        FROM {$txn_table}
-        WHERE subscription_id IS NOT NULL AND subscription_id <> 0
-        GROUP BY subscription_id
-      ) t2
-      ON t1.subscription_id = t2.subscription_id AND t1.created_at = t2.max_created_at
-    ";
+        SELECT t1.*
+        FROM {$txn_table} t1
+        INNER JOIN (
+            SELECT subscription_id, MAX(created_at) AS max_created_at
+            FROM {$txn_table}
+            WHERE subscription_id IS NOT NULL AND subscription_id <> 0
+            GROUP BY subscription_id
+        ) t2
+        ON t1.subscription_id = t2.subscription_id
+        AND t1.created_at = t2.max_created_at
+        ";
 
         // Fallback computed expiry for subscription row (only if no txn expires_at)
         $expires_expr = self::computed_expires_sql('s0');
@@ -1050,29 +1051,58 @@ class Mepr_Saved_Queries_Admin
             (
                 SELECT
                 'subscription' AS source_type,
-                s0.id AS subscription_id,
+                s0.subscr_id AS subscription_ref,
+                lt.id AS last_txn_id,
+                s0.gateway AS payment_gateway,
                 s0.user_id AS user_id,
                 s0.product_id AS product_id,
                 s0.status AS subscription_status,
                 s0.status AS effective_status,
                 s0.created_at AS started_at,
-                COALESCE(lt.expires_at, {$expires_expr}) AS expires_at,
+                COALESCE(
+                    lt.expires_at,
+                    CASE
+                    WHEN s0.limit_cycles = 1
+                    AND s0.limit_cycles_action = 'expire'
+                    AND s0.limit_cycles_num IS NOT NULL
+                    AND s0.limit_cycles_num > 0
+                    AND s0.period IS NOT NULL
+                    AND s0.period > 0
+                    THEN
+                        CASE
+                        WHEN LOWER(s0.period_type) IN ('day','days') THEN
+                            DATE_ADD(s0.created_at, INTERVAL (s0.limit_cycles_num * s0.period) DAY)
+                        WHEN LOWER(s0.period_type) IN ('week','weeks') THEN
+                            DATE_ADD(s0.created_at, INTERVAL (s0.limit_cycles_num * s0.period) WEEK)
+                        WHEN LOWER(s0.period_type) IN ('month','months') THEN
+                            DATE_ADD(s0.created_at, INTERVAL (s0.limit_cycles_num * s0.period) MONTH)
+                        WHEN LOWER(s0.period_type) IN ('year','years') THEN
+                            DATE_ADD(s0.created_at, INTERVAL (s0.limit_cycles_num * s0.period) YEAR)
+                        ELSE
+                            DATE_ADD(s0.created_at, INTERVAL (s0.limit_cycles_num * s0.period) MONTH)
+                        END
+                    ELSE NULL
+                    END
+                ) AS expires_at,
                 lt.created_at AS last_txn_at,
                 lt.amount AS last_txn_amount,
                 lt.status AS last_txn_status
-                FROM {$subs_table} s0
+                FROM wp_mepr_subscriptions s0
                 LEFT JOIN ( {$latest_txn_sql} ) lt ON lt.subscription_id = s0.id
             )
             UNION ALL
             (
                 SELECT
                 'transaction_only' AS source_type,
-                NULL AS subscription_id,
+                NULL AS subscription_ref,
+                t.id AS last_txn_id,
+                t.gateway AS payment_gateway,
                 t.user_id AS user_id,
                 t.product_id AS product_id,
                 'transaction_only' AS subscription_status,
-                CASE 
-                    WHEN t.expires_at IS NULL OR t.expires_at >= NOW() THEN 'active'
+                CASE
+                    WHEN t.expires_at IS NULL OR t.expires_at >= NOW()
+                    THEN 'active'
                     ELSE 'expired'
                 END AS effective_status,
                 t.created_at AS started_at,
@@ -1080,20 +1110,22 @@ class Mepr_Saved_Queries_Admin
                 t.created_at AS last_txn_at,
                 t.amount AS last_txn_amount,
                 t.status AS last_txn_status
-                FROM {$txn_table} t
+                FROM wp_mepr_transactions t
                 WHERE (t.subscription_id IS NULL OR t.subscription_id = 0)
             )
             UNION ALL
             (
-                /* IMPORTANT: orphaned txns (subscription_id set but missing subscription row) */
                 SELECT
                 'orphaned_transaction' AS source_type,
-                NULL AS subscription_id,
+                NULL AS subscription_ref,
+                t.id AS last_txn_id,
+                t.gateway AS payment_gateway,
                 t.user_id AS user_id,
                 t.product_id AS product_id,
                 'orphaned_transaction' AS subscription_status,
-                CASE 
-                    WHEN t.expires_at IS NULL OR t.expires_at >= NOW() THEN 'active'
+                CASE
+                    WHEN t.expires_at IS NULL OR t.expires_at >= NOW()
+                    THEN 'active'
                     ELSE 'expired'
                 END AS effective_status,
                 t.created_at AS started_at,
@@ -1101,9 +1133,10 @@ class Mepr_Saved_Queries_Admin
                 t.created_at AS last_txn_at,
                 t.amount AS last_txn_amount,
                 t.status AS last_txn_status
-                FROM {$txn_table} t
-                LEFT JOIN {$subs_table} s ON s.id = t.subscription_id
-                WHERE (t.subscription_id IS NOT NULL AND t.subscription_id <> 0)
+                FROM wp_mepr_transactions t
+                LEFT JOIN wp_mepr_subscriptions s ON s.id = t.subscription_id
+                WHERE t.subscription_id IS NOT NULL
+                AND t.subscription_id <> 0
                 AND s.id IS NULL
             )
             ";
@@ -1194,7 +1227,9 @@ class Mepr_Saved_Queries_Admin
         $sql = "
             SELECT
                 a.source_type,
-                a.subscription_id,
+                a.subscription_ref,
+                a.last_txn_id,
+                a.payment_gateway,
                 a.user_id,
                 a.product_id,
                 a.subscription_status,
@@ -1235,6 +1270,9 @@ class Mepr_Saved_Queries_Admin
                 'user_id'    => (int)$r['user_id'],
                 'name'       => $r['display_name'] ?: $r['user_login'],
                 'email'      => $r['user_email'],
+                'subscription_id' => $r['subscription_ref'] ?? '',
+                'transaction_id'  => $r['last_txn_id'] ?? '',
+                'payment_gateway' => $r['payment_gateway'] ?? '',
                 'membership' => $product_title ? $product_title : ('Product #' . (int)$r['product_id']),
                 'status'     => $r['subscription_status'],
                 'registered' => $r['user_registered'] ?: '',
@@ -1255,7 +1293,7 @@ class Mepr_Saved_Queries_Admin
         echo '<p><strong>Total entries:</strong> ' . esc_html(count($rows)) . '</p>';
         echo '<table class="widefat striped">';
         echo '<thead><tr>';
-        echo '<th>User ID</th><th>Name</th><th>Email</th><th>Membership</th><th>Status</th><th>Registered</th><th>Started</th><th>Expires</th><th>Last Txn</th><th>Last Amount</th><th>Last Txn Status</th><th>Source</th>';
+        echo '<th>User ID</th><th>Name</th><th>Email</th><th>Subscription ID</th><th>Transaction ID</th><th>Gateway</th><th>Membership</th><th>Status</th><th>Registered</th><th>Started</th><th>Expires</th><th>Last Txn</th><th>Last Amount</th><th>Last Txn Status</th><th>Source</th>';
         echo '</tr></thead><tbody>';
 
         if (empty($rows)) {
@@ -1266,6 +1304,9 @@ class Mepr_Saved_Queries_Admin
                 echo '<td>' . esc_html($r['user_id']) . '</td>';
                 echo '<td>' . esc_html($r['name']) . '</td>';
                 echo '<td>' . esc_html($r['email']) . '</td>';
+                echo '<td>' . esc_html($r['subscription_id'] ?? '') . '</td>';
+                echo '<td>' . esc_html($r['transaction_id'] ?? '') . '</td>';
+                echo '<td>' . esc_html($r['payment_gateway'] ?? '') . '</td>';
                 echo '<td>' . esc_html($r['membership']) . '</td>';
                 echo '<td>' . esc_html($r['status']) . '</td>';
                 echo '<td>' . esc_html($r['registered']) . '</td>';
@@ -1314,6 +1355,9 @@ class Mepr_Saved_Queries_Admin
             'user_id',
             'name',
             'email',
+            'subscription_id',
+            'transaction_id',
+            'payment_gateway',
             'membership',
             'status',
             'registered',
@@ -1330,6 +1374,9 @@ class Mepr_Saved_Queries_Admin
                 $r['user_id'],
                 $r['name'],
                 $r['email'],
+                $r['subscription_id'] ?? '',
+                $r['transaction_id'] ?? '',
+                $r['payment_gateway'] ?? '',
                 $r['membership'],
                 $r['status'],
                 $r['registered'],

@@ -73,6 +73,22 @@ add_shortcode('fred_plan_selector', function () {
       'price' => '$0.00',
     ],
 
+    // Comp / Specialist
+    'comp' => [
+      'code'  => 'comp',
+      'slug'  => 'comp',
+      'name'  => "Comp",
+      'term'  => 'Membership',
+      'price' => '$0.00',
+    ],
+    'specialist' => [
+      'code'  => 'specialist',
+      'slug'  => 'specialist',
+      'name'  => "Specialist",
+      'term'  => 'Membership',
+      'price' => '$0.00',
+    ],
+
     // Invoice / Check (non-credit card users)
     'checknewsletter' => [
       'code'  => 'CheckNewsletter',
@@ -151,6 +167,10 @@ add_shortcode('fred_plan_selector', function () {
     'trial_cam'  => ['cam-trial'],
     'trial_free' => ['30-day-free-trial-original'],
     'trial_30'   => ['30-day-free-trial'],
+
+    // Comp / Specialist (independent families)
+    'comp' => ['comp'],
+    'specialist' => ['specialist'],
   ];
 
   $group_for_slug = function ($slug) use ($equiv_groups) {
@@ -468,6 +488,31 @@ add_shortcode('fred_plan_selector', function () {
      data-fred-promo-current="<?php echo esc_attr($promo_current_json); ?>">
 
   <div class="fred-list" role="radiogroup" aria-label="Select a plan">
+
+    <!-- Promo option row -->
+    <div class="fred-row" role="radio" aria-disabled="false">
+      <span class="fred-col" style="grid-column: 1 / -1;">
+        <div class="fred-promo-wrap">
+          <div class="fred-promo-label">Have a promo code?</div>
+          <p><i>Enter below in box and hit Apply button on bottom of the page.</i></p>
+
+          <div class="fred-promo-input-row">
+            <input type="radio" name="fred_plan" value="__PROMO__" aria-label="Use promo code" class="fred-promo-radio">
+            <input
+              type="text"
+              class="fred-promo-input"
+              data-fred-promo-input
+              placeholder="Enter promo code"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false">
+          </div>
+
+          <div class="fred-promo-error" data-fred-promo-error role="alert" aria-live="polite"></div>
+        </div>
+      </span>
+    </div>
+
     <?php foreach ($plans as $p):
       $is_current = !empty($p['is_current']);
       $checked = (!$is_current && $p['slug'] === $default_slug);
@@ -492,29 +537,6 @@ add_shortcode('fred_plan_selector', function () {
         </span>
       </div>
     <?php endforeach; ?>
-
-    <!-- Promo option row -->
-    <div class="fred-row" role="radio" aria-disabled="false">
-      <span class="fred-col" style="grid-column: 1 / -1;">
-        <div class="fred-promo-wrap">
-          <div class="fred-promo-label">Have a promo code?</div>
-
-          <div class="fred-promo-input-row">
-            <input type="radio" name="fred_plan" value="__PROMO__" aria-label="Use promo code" class="fred-promo-radio">
-            <input
-              type="text"
-              class="fred-promo-input"
-              data-fred-promo-input
-              placeholder="Enter promo code"
-              autocomplete="off"
-              autocapitalize="none"
-              spellcheck="false">
-          </div>
-
-          <div class="fred-promo-error" data-fred-promo-error role="alert" aria-live="polite"></div>
-        </div>
-      </span>
-    </div>
 
   </div>
 

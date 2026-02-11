@@ -1,0 +1,11 @@
+/xml-wordpress-files/
+/tsv-files/
+/subhub-website-exported-files/
+/stripe-exported-files/
+/split_articles_csv/
+/split_articles/
+/memberpress-to-be-import/
+/memberpress-template/
+/json_articles/
+/csv-files/
+*.csv
